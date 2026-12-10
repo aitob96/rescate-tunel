@@ -7,12 +7,30 @@
 <style>
   body{font-family:system-ui,sans-serif;background:#0b1220;color:#e6edf3;margin:0;padding:24px;box-sizing:border-box;text-align:center}
   p{color:#9fb0c3;line-height:1.5}
-  a.boton{display:block;background:#22c55e;color:#04120a;border-radius:12px;padding:18px 20px;font-size:1.1rem;font-weight:700;text-decoration:none;margin:24px 0}
+  a.boton,button{display:block;width:100%;background:#22c55e;color:#04120a;border:0;border-radius:12px;padding:18px 20px;font-size:1.1rem;font-weight:700;text-decoration:none;margin:24px 0;cursor:pointer;box-sizing:border-box}
+  code{display:block;background:#0f1a2e;color:#a7f3c9;border:1px solid #24365a;border-radius:12px;padding:14px;font-size:.85rem;word-break:break-all;text-align:left}
+  .oculto{display:none}
 </style>
 </head>
 <body>
 <h1>Rescate del túnel</h1>
-<p>Pulsa el botón para crear un túnel nuevo desde este móvil. Después copia el JSON y pégalo en el bot de Telegram con /credenciales.</p>
-<a class="boton" href="http-shortcuts://d43c792f-ea12-4579-a103-16c050f70d15">Crear túnel en el móvil</a>
+<div id="movil" class="oculto">
+  <p>Pulsa el botón para crear un túnel nuevo desde este móvil. El JSON quedará copiado; pégalo en el bot de Telegram con /credenciales.</p>
+  <a class="boton" href="http-shortcuts://d43c792f-ea12-4579-a103-16c050f70d15">Crear túnel en el móvil</a>
+</div>
+<div id="pc" class="oculto">
+  <p>Estás en un PC. Copia este comando, pégalo en PowerShell y el JSON quedará en tu portapapeles. Después pégalo en el bot de Telegram con /credenciales.</p>
+  <code id="comando">(Invoke-RestMethod -Method Post https://api.trycloudflare.com/tunnel | ConvertTo-Json -Depth 5) | Set-Clipboard</code>
+  <button id="copiar">Copiar comando</button>
+</div>
+<script>
+  const esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  document.getElementById(esMovil ? 'movil' : 'pc').classList.remove('oculto');
+  document.getElementById('copiar').onclick = async (e) => {
+    await navigator.clipboard.writeText(document.getElementById('comando').textContent);
+    e.target.textContent = 'Copiado';
+    setTimeout(() => e.target.textContent = 'Copiar comando', 2000);
+  };
+</script>
 </body>
 </html>
