@@ -2,7 +2,7 @@
 rem ComfyUI chill en un solo archivo: doble clic y listo.
 rem Comprueba ComfyUI en localhost:8188, arranca cloudflared,
 rem captura la URL trycloudflare y la publica en comfy.txt del
-rem repo rescate-tunel si hay token, o la copia al portapapeles.
+rem repo PRIVADO web-tunel si hay token, o la copia al portapapeles.
 rem El tunel queda vivo hasta Ctrl+C o cerrar esta ventana.
 rem
 rem Antes: ComfyUI encendido en localhost:8188 con
@@ -10,7 +10,10 @@ rem   --enable-cors-header "*"
 rem y cloudflared instalado en el PATH.
 rem
 rem Token (opcional): fine-grained de GitHub, solo repo
-rem aitob96/rescate-tunel con Contents read/write, guardado en
+rem aitob96/web-tunel (privado) con Contents read/write. El
+rem token de rescate-tunel ya no sirve: la URL de tu PC no
+rem debe ser publica porque ComfyUI no tiene contrasena.
+rem Guardado en
 rem tu PC (nunca en el repo): variable COMFY_GITHUB_TOKEN o
 rem archivo comfy-token.txt junto a este bat.
 setlocal
@@ -25,7 +28,7 @@ exit /b %COMFY_EXIT%
 #PSSTART
 $ErrorActionPreference = "Stop"
 $Puerto = 8188
-$Api = "https://api.github.com/repos/aitob96/rescate-tunel/contents/comfy.txt"
+$Api = "https://api.github.com/repos/aitob96/web-tunel/contents/comfy.txt"
 $proc = $null
 $codigo = 0
 
@@ -87,13 +90,14 @@ try {
             }
             $sha = $null
             try {
-                $actual = Invoke-RestMethod $Api -Headers $cabeceras
+                $actual = Invoke-RestMethod "$Api`?ref=main" -Headers $cabeceras
                 $sha = $actual.sha
             } catch {
                 # Sin comfy.txt todavia: se crea sin sha.
             }
             $cuerpo = @{
                 message = "Puntero ComfyUI: nueva URL"
+                branch = "main"
                 content = [Convert]::ToBase64String(
                     [Text.Encoding]::UTF8.GetBytes("$url`n"))
             }
@@ -102,7 +106,7 @@ try {
                 -ContentType "application/json" `
                 -Body ($cuerpo | ConvertTo-Json -Compress) | Out-Null
             $publicado = $true
-            Write-Host "Puntero comfy.txt publicado en rescate-tunel."
+            Write-Host "Puntero comfy.txt publicado en web-tunel (privado)."
         } catch {
             Write-Host "No se pudo publicar el puntero: $($_.Exception.Message)"
         }
